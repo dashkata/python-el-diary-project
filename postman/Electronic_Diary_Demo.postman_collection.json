@@ -1,0 +1,973 @@
+{
+	"info": {
+		"name": "Electronic Diary Demo",
+		"description": "Complete demo flow for the Electronic Diary school management system",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{"key": "base_url", "value": "http://localhost:8000"},
+		{"key": "admin_token", "value": ""},
+		{"key": "teacher_token", "value": ""},
+		{"key": "student_token", "value": ""},
+		{"key": "parent_token", "value": ""},
+		{"key": "director_token", "value": ""},
+		{"key": "teacher_user_id", "value": ""},
+		{"key": "director_user_id", "value": ""},
+		{"key": "teacher_id", "value": ""},
+		{"key": "student_user_id", "value": ""},
+		{"key": "student_id", "value": ""},
+		{"key": "parent_user_id", "value": ""},
+		{"key": "class_id", "value": ""},
+		{"key": "math_subject_id", "value": ""},
+		{"key": "physics_subject_id", "value": ""},
+		{"key": "grade_id", "value": ""},
+		{"key": "homework_id", "value": ""},
+		{"key": "submission_id", "value": ""}
+	],
+	"item": [
+		{
+			"name": "1. Admin Setup",
+			"item": [
+				{
+					"name": "1.1 Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('admin_token', jsonData.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@school.com\",\n    \"password\": \"admin123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "1.2 Create Subject - Mathematics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('math_subject_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Mathematics\"\n}"
+						},
+						"url": "{{base_url}}/subjects/"
+					}
+				},
+				{
+					"name": "1.3 Create Subject - Physics",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('physics_subject_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Physics\"\n}"
+						},
+						"url": "{{base_url}}/subjects/"
+					}
+				},
+				{
+					"name": "1.4 Create Teacher User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('teacher_user_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ivan Petrov\",\n    \"email\": \"teacher@school.com\",\n    \"password\": \"teacher123\",\n    \"role\": \"teacher\",\n    \"date_of_birth\": \"1985-05-15\"\n}"
+						},
+						"url": "{{base_url}}/users/"
+					}
+				},
+				{
+					"name": "1.5 Get Teacher Record ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.length > 0) {",
+									"    pm.collectionVariables.set('teacher_id', jsonData[0].id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/teachers/"
+					}
+				},
+				{
+					"name": "1.6 Create Class 10A",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('class_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"grade_level\": 10,\n    \"class_group\": \"A\",\n    \"teacher_id\": \"{{teacher_id}}\"\n}"
+						},
+						"url": "{{base_url}}/classes/"
+					}
+				},
+				{
+					"name": "1.7 Create Student User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('student_user_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Maria Ivanova\",\n    \"email\": \"student@school.com\",\n    \"password\": \"student123\",\n    \"role\": \"student\",\n    \"date_of_birth\": \"2010-03-20\"\n}"
+						},
+						"url": "{{base_url}}/users/"
+					}
+				},
+				{
+					"name": "1.8 Assign Student to Class",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('student_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"user_id\": \"{{student_user_id}}\",\n    \"class_id\": \"{{class_id}}\"\n}"
+						},
+						"url": "{{base_url}}/students/"
+					}
+				},
+				{
+					"name": "1.9 Assign Teacher to Math Subject",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/teachers/{{teacher_id}}/assign-subject?subject_id={{math_subject_id}}"
+					}
+				},
+				{
+					"name": "1.10 Assign Teacher to Class",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/teachers/{{teacher_id}}/assign-class?class_id={{class_id}}"
+					}
+				},
+				{
+					"name": "1.11 Create Parent User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('parent_user_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Georgi Ivanov\",\n    \"email\": \"parent@school.com\",\n    \"password\": \"parent123\",\n    \"role\": \"parent\",\n    \"date_of_birth\": \"1980-01-15\"\n}"
+						},
+						"url": "{{base_url}}/users/"
+					}
+				},
+				{
+					"name": "1.12 Link Parent to Student",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/parents/link-child?student_id={{student_id}}&parent_user_id={{parent_user_id}}"
+					}
+				},
+				{
+					"name": "1.13 Create Director User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('director_user_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Petar Dimitrov\",\n    \"email\": \"director@school.com\",\n    \"password\": \"director123\",\n    \"role\": \"director\",\n    \"date_of_birth\": \"1970-06-10\"\n}"
+						},
+						"url": "{{base_url}}/users/"
+					}
+				},
+				{
+					"name": "1.14 Create Schedule for Class",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"class_id\": \"{{class_id}}\",\n    \"file_path\": \"/schedules/class_10A_schedule.pdf\"\n}"
+						},
+						"url": "{{base_url}}/schedules/"
+					}
+				},
+				{
+					"name": "1.15 View All Users",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/users/"
+					}
+				},
+				{
+					"name": "1.16 View Audit Logs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/audit/"
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Teacher Actions",
+			"item": [
+				{
+					"name": "2.1 Login as Teacher",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('teacher_token', jsonData.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"teacher@school.com\",\n    \"password\": \"teacher123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "2.2 View My Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/teachers/me/profile"
+					}
+				},
+				{
+					"name": "2.3 View My Students",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/students/?class_id={{class_id}}"
+					}
+				},
+				{
+					"name": "2.4 Add Grade to Student",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('grade_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"student_id\": \"{{student_id}}\",\n    \"subject_id\": \"{{math_subject_id}}\",\n    \"value\": 5.5\n}"
+						},
+						"url": "{{base_url}}/grades/"
+					}
+				},
+				{
+					"name": "2.5 Add Another Grade",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"student_id\": \"{{student_id}}\",\n    \"subject_id\": \"{{math_subject_id}}\",\n    \"value\": 6.0\n}"
+						},
+						"url": "{{base_url}}/grades/"
+					}
+				},
+				{
+					"name": "2.6 Update Grade",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"value\": 5.75\n}"
+						},
+						"url": "{{base_url}}/grades/{{grade_id}}"
+					}
+				},
+				{
+					"name": "2.7 Add Absence",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"student_id\": \"{{student_id}}\",\n    \"subject_id\": \"{{math_subject_id}}\",\n    \"date\": \"2024-02-01\"\n}"
+						},
+						"url": "{{base_url}}/absences/"
+					}
+				},
+				{
+					"name": "2.8 Create Homework",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('homework_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Algebra Practice\",\n    \"description\": \"Complete exercises 1-10 from Chapter 5\",\n    \"subject_id\": \"{{math_subject_id}}\",\n    \"class_id\": \"{{class_id}}\",\n    \"due_date\": \"2024-02-15T23:59:00\"\n}"
+						},
+						"url": "{{base_url}}/homework/"
+					}
+				},
+				{
+					"name": "2.9 Upload Material",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Chapter 5 - Quadratic Equations\",\n    \"description\": \"Lecture notes and examples\",\n    \"file_path\": \"/materials/math/chapter5.pdf\",\n    \"subject_id\": \"{{math_subject_id}}\"\n}"
+						},
+						"url": "{{base_url}}/materials/"
+					}
+				},
+				{
+					"name": "2.10 Send Message to Parent",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"receiver_id\": \"{{parent_user_id}}\",\n    \"message\": \"Maria did excellent on today's test! She scored 6.0\"\n}"
+						},
+						"url": "{{base_url}}/messages/"
+					}
+				},
+				{
+					"name": "2.11 View Subject Average",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/statistics/subject/{{math_subject_id}}/average"
+					}
+				},
+				{
+					"name": "2.12 View Top Students",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/statistics/subject/{{math_subject_id}}/top-students?limit=5&order=desc"
+					}
+				},
+				{
+					"name": "2.13 View Most Absences",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/statistics/subject/{{math_subject_id}}/most-absences?limit=5"
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Student Actions",
+			"item": [
+				{
+					"name": "3.1 Login as Student",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('student_token', jsonData.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"student@school.com\",\n    \"password\": \"student123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "3.2 View My Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/students/me/profile"
+					}
+				},
+				{
+					"name": "3.3 View My Grades",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/grades/my"
+					}
+				},
+				{
+					"name": "3.4 View My Absences",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/absences/my"
+					}
+				},
+				{
+					"name": "3.5 View My Homework",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/homework/my"
+					}
+				},
+				{
+					"name": "3.6 View My Schedule",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/schedules/my"
+					}
+				},
+				{
+					"name": "3.7 View Materials",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/materials/?subject_id={{math_subject_id}}"
+					}
+				},
+				{
+					"name": "3.8 Submit Homework",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('submission_id', jsonData.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"homework_id\": \"{{homework_id}}\",\n    \"file_path\": \"/submissions/maria_algebra_hw.pdf\"\n}"
+						},
+						"url": "{{base_url}}/homework/submission"
+					}
+				},
+				{
+					"name": "3.9 View My Messages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{student_token}}"}
+						],
+						"url": "{{base_url}}/messages/inbox"
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Parent Actions",
+			"item": [
+				{
+					"name": "4.1 Login as Parent",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('parent_token', jsonData.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"parent@school.com\",\n    \"password\": \"parent123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "4.2 View My Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{parent_token}}"}
+						],
+						"url": "{{base_url}}/parents/me/profile"
+					}
+				},
+				{
+					"name": "4.3 View My Children",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{parent_token}}"}
+						],
+						"url": "{{base_url}}/parents/my-children"
+					}
+				},
+				{
+					"name": "4.4 View Child's Grades",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{parent_token}}"}
+						],
+						"url": "{{base_url}}/parents/child/{{student_id}}/grades"
+					}
+				},
+				{
+					"name": "4.5 View Child's Absences",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{parent_token}}"}
+						],
+						"url": "{{base_url}}/parents/child/{{student_id}}/absences"
+					}
+				},
+				{
+					"name": "4.6 View Child's Homework",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{parent_token}}"}
+						],
+						"url": "{{base_url}}/parents/child/{{student_id}}/homework"
+					}
+				},
+				{
+					"name": "4.7 View Messages from Teacher",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{parent_token}}"}
+						],
+						"url": "{{base_url}}/messages/inbox"
+					}
+				},
+				{
+					"name": "4.8 Reply to Teacher",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{parent_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"receiver_id\": \"{{teacher_user_id}}\",\n    \"message\": \"Thank you for letting me know! We are very proud of Maria.\"\n}"
+						},
+						"url": "{{base_url}}/messages/"
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Director Actions",
+			"item": [
+				{
+					"name": "5.1 Login as Director",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set('director_token', jsonData.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"director@school.com\",\n    \"password\": \"director123\"\n}"
+						},
+						"url": "{{base_url}}/auth/login"
+					}
+				},
+				{
+					"name": "5.2 View My Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{director_token}}"}
+						],
+						"url": "{{base_url}}/directors/me/profile"
+					}
+				},
+				{
+					"name": "5.3 View All Students",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{director_token}}"}
+						],
+						"url": "{{base_url}}/students/"
+					}
+				},
+				{
+					"name": "5.4 View All Teachers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{director_token}}"}
+						],
+						"url": "{{base_url}}/teachers/"
+					}
+				},
+				{
+					"name": "5.5 View Class Average",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{director_token}}"}
+						],
+						"url": "{{base_url}}/statistics/class/{{class_id}}/average"
+					}
+				},
+				{
+					"name": "5.6 View All Grades",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{director_token}}"}
+						],
+						"url": "{{base_url}}/grades/"
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Statistics (Variation B)",
+			"item": [
+				{
+					"name": "5.1 Student Grades Over Time",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/statistics/student/{{student_id}}/grades?subject_id={{math_subject_id}}"
+					}
+				},
+				{
+					"name": "5.2 Student Absences by Month",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/statistics/student/{{student_id}}/absences-by-month"
+					}
+				},
+				{
+					"name": "5.3 Student Average by Subject",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/statistics/student/{{student_id}}/average"
+					}
+				},
+				{
+					"name": "5.4 Class Average by Subject",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/statistics/class/{{class_id}}/average"
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Teacher Grades Homework",
+			"item": [
+				{
+					"name": "7.1 View Homework Submissions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"url": "{{base_url}}/homework/{{homework_id}}/submission/"
+					}
+				},
+				{
+					"name": "7.2 Grade Homework Submission",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{"key": "Content-Type", "value": "application/json"},
+							{"key": "Authorization", "value": "Bearer {{teacher_token}}"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"grade\": 5.5\n}"
+						},
+						"url": "{{base_url}}/homework/submission/{{submission_id}}/grade"
+					}
+				}
+			]
+		},
+		{
+			"name": "8. Audit Logs (Admin)",
+			"item": [
+				{
+					"name": "8.1 View All Audit Logs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/audit/"
+					}
+				},
+				{
+					"name": "8.2 Filter by Grade Changes",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/audit/?entity_type=grade"
+					}
+				},
+				{
+					"name": "8.3 Filter by Create Actions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{"key": "Authorization", "value": "Bearer {{admin_token}}"}
+						],
+						"url": "{{base_url}}/audit/?action=create"
+					}
+				}
+			]
+		}
+	]
+}
